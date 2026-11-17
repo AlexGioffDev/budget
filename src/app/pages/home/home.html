@@ -1,0 +1,29 @@
+<div class="py-4">
+  <strong
+    class="text-4xl font-black"
+    [class.text-red-500]="budget.total().saldo < 0"
+    [class.text-green-500]="budget.total().saldo >= 0"
+    >{{ budget.total().saldo.toFixed(2) }} €</strong
+  >
+</div>
+
+<div class="ml-8 flex items-center gap-4">
+<app-entrate />
+<app-uscite />
+</div>
+<div class="mt-6 max-h-[75%] overflow-y-auto">
+  @for (y of budget.years(); track y.year) {
+    <section>
+      @for (m of y.months; track m.key) {
+        <div class="space-x-4">
+          <strong>{{ m.month }}/{{ m.year }}</strong>
+          <span>Entrate: {{ m.entrate }}</span>
+          <span>Uscite: {{ m.uscite }}</span>
+          <span [class.text-red-500]="m.saldo < 0" [class.text-green-500]="m.saldo >= 0">Saldo: {{ m.saldo.toFixed(2) }}</span>
+        </div>
+      }
+    </section>
+  } @empty {
+    <p>Nessun movimento registrato</p>
+  }
+</div>
