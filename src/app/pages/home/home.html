@@ -1,29 +1,54 @@
-<div class="py-4">
-  <strong
-    class="text-4xl font-black"
-    [class.text-red-500]="budget.total().saldo < 0"
-    [class.text-green-500]="budget.total().saldo >= 0"
-    >{{ budget.total().saldo.toFixed(2) }} €</strong
+<section class="pt-10 pb-12 sm:pt-16">
+  <p class="font-mono text-xs uppercase tracking-[0.2em] text-muted">Saldo totale</p>
+  <p
+    class="mt-3 font-display font-light text-6xl sm:text-8xl tracking-tight tabular-nums leading-none"
+    [class.text-out]="budget.total().saldo < 0"
+    [class.text-in]="budget.total().saldo >= 0"
   >
-</div>
+    {{ budget.total().saldo.toFixed(2) }}<span class="ml-2 text-3xl sm:text-4xl text-muted">€</span>
+  </p>
+</section>
 
-<div class="ml-8 flex items-center gap-4">
-<app-entrate />
-<app-uscite />
-</div>
-<div class="mt-6 max-h-[75%] overflow-y-auto">
+<section class="grid gap-4 sm:grid-cols-2">
+  <app-entrate class="block" />
+  <app-uscite class="block" />
+</section>
+
+<section class="mt-14">
+  <h2 class="font-mono text-xs uppercase tracking-[0.2em] text-muted mb-6">Movimenti</h2>
+
   @for (y of budget.years(); track y.year) {
-    <section>
-      @for (m of y.months; track m.key) {
-        <div class="space-x-4">
-          <strong>{{ m.month }}/{{ m.year }}</strong>
-          <span>Entrate: {{ m.entrate }}</span>
-          <span>Uscite: {{ m.uscite }}</span>
-          <span [class.text-red-500]="m.saldo < 0" [class.text-green-500]="m.saldo >= 0">Saldo: {{ m.saldo.toFixed(2) }}</span>
-        </div>
-      }
-    </section>
+    <div class="mb-10">
+      <h3 class="font-display text-3xl border-b border-ink pb-2">{{ y.year }}</h3>
+
+      <ul>
+        @for (m of y.months; track m.key) {
+          <li class="py-4 border-b border-line">
+            <div class="flex items-baseline justify-between gap-4">
+              <span class="font-mono text-sm">{{ m.month }}/{{ m.year }}</span>
+              <span
+                class="font-display text-xl tabular-nums"
+                [class.text-out]="m.saldo < 0"
+                [class.text-in]="m.saldo >= 0"
+                >{{ m.saldo.toFixed(2) }} €</span
+              >
+            </div>
+
+            <!-- barra proporzionale entrate / uscite -->
+            <div class="mt-3 flex h-1.5 w-full bg-line overflow-hidden">
+              <div class="bg-in" [style.width.%]="(m.entrate / (m.entrate + m.uscite || 1)) * 100"></div>
+              <div class="bg-out" [style.width.%]="(m.uscite / (m.entrate + m.uscite || 1)) * 100"></div>
+            </div>
+
+            <div class="mt-2 flex justify-between font-mono text-xs text-muted">
+              <span><span class="text-in">+</span> {{ m.entrate }}</span>
+              <span><span class="text-out">−</span> {{ m.uscite }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
   } @empty {
-    <p>Nessun movimento registrato</p>
+    <p class="font-display italic text-xl text-muted py-8">Nessun movimento registrato</p>
   }
-</div>
+</section>
