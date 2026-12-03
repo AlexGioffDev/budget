@@ -1,7 +1,7 @@
 import { Service, computed, effect, signal } from '@angular/core';
 
 const STORAGE_KEY = 'budget-months';
-const INITIAL_BUDGET = 44;
+const INITIAL_BUDGET = 0;
 
 export interface MonthData {
   entrate: number;
